@@ -4,6 +4,7 @@ import { FolderKanban, Code2, Plus, X } from "lucide-react";
 
 import ProjectCard from "../components/ProjectCard";
 import PageState from "../components/PageState";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createProject,
@@ -282,11 +283,5 @@ function Input(props) {
 }
 
 function Select({ options, ...props }) {
-  return (
-    <select {...props} className={FIELD_CLASS}>
-      {options.map((option) => (
-        <option key={option} value={option}>{option}</option>
-      ))}
-    </select>
-  );
+  return <SelectField {...props} options={options} className={FIELD_CLASS} ariaLabel={props.name} />;
 }

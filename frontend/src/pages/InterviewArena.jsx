@@ -4,6 +4,7 @@ import { Building2, Check, CheckCircle2, Pencil, Plus, Save, Swords, Target, Tra
 
 import AnimatedProgressBar from "../components/AnimatedProgressBar";
 import PageState from "../components/PageState";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createInterviewCompany,
@@ -164,9 +165,7 @@ function InterviewArenaContent({ data, refetch }) {
                   {topics.map((topic) => (
                     <div key={topic.id} className="flex items-center justify-between gap-3 text-sm">
                       <span className="text-zinc-600 dark:text-zinc-300">{topic.name}</span>
-                      <select className={inputClass} value={topic.status} onChange={(e) => runMutation(() => updateInterviewPrepTopicStatus(topic.id, e.target.value))}>
-                        {TOPIC_STATUSES.map((status) => <option key={status}>{status}</option>)}
-                      </select>
+                      <SelectField className={inputClass} name="status" value={topic.status} options={TOPIC_STATUSES} ariaLabel={`${topic.name} status`} onValueChange={(value) => runMutation(() => updateInterviewPrepTopicStatus(topic.id, value))} />
                     </div>
                   ))}
                 </div>
@@ -183,7 +182,7 @@ function InterviewArenaContent({ data, refetch }) {
         </h2>
         <form onSubmit={addCompany} className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px_auto]">
           <input className={inputClass} placeholder="Company name" value={companyForm.name} onChange={(e) => setCompanyForm((form) => ({ ...form, name: e.target.value }))} required />
-          <select className={inputClass} value={companyForm.status} onChange={(e) => setCompanyForm((form) => ({ ...form, status: e.target.value }))}>{COMPANY_STATUSES.map((status) => <option key={status}>{status}</option>)}</select>
+          <SelectField className={inputClass} name="status" value={companyForm.status} options={COMPANY_STATUSES} ariaLabel="Company status" onValueChange={(value) => setCompanyForm((form) => ({ ...form, status: value }))} />
           <button type="submit" className={`${primaryButtonClass} inline-flex items-center justify-center gap-2`}><Plus className="h-4 w-4" /> Add</button>
         </form>
         <div className="space-y-3">
@@ -193,7 +192,7 @@ function InterviewArenaContent({ data, refetch }) {
               {editingCompanyId === company.id ? (
                 <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto_auto]">
                   <input className={inputClass} value={companyDraft.name} onChange={(e) => setCompanyDraft((draft) => ({ ...draft, name: e.target.value }))} />
-                  <select className={inputClass} value={companyDraft.status} onChange={(e) => setCompanyDraft((draft) => ({ ...draft, status: e.target.value }))}>{COMPANY_STATUSES.map((status) => <option key={status}>{status}</option>)}</select>
+                  <SelectField className={inputClass} name="status" value={companyDraft.status} options={COMPANY_STATUSES} ariaLabel="Company status" onValueChange={(value) => setCompanyDraft((draft) => ({ ...draft, status: value }))} />
                   <button type="button" onClick={() => saveCompany(company.id)} className={primaryButtonClass}><Check className="h-4 w-4" /></button>
                   <button type="button" onClick={() => setEditingCompanyId("")} className={secondaryButtonClass}><X className="h-4 w-4" /></button>
                 </div>

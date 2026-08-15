@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { CalendarDays, Plus, Pencil, Trash2, X } from "lucide-react";
 
 import PageState from "../components/PageState";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createDeadline,
@@ -197,11 +198,5 @@ function Input(props) {
 }
 
 function Select({ options, ...props }) {
-  return (
-    <select {...props} className={FIELD_CLASS}>
-      {options.map((option) => (
-        <option key={option} value={option}>{option}</option>
-      ))}
-    </select>
-  );
+  return <SelectField {...props} options={options} className={FIELD_CLASS} ariaLabel={props.name} />;
 }

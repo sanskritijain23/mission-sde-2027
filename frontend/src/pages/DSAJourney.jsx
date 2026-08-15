@@ -4,6 +4,7 @@ import { Check, Code2, Pencil, Plus, Save, Target, Trash2, Trophy, X } from "luc
 import DifficultyStats from "../components/DifficultyStats";
 import LeetCodeProgress from "../components/LeetCodeProgress";
 import PageState from "../components/PageState";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createDSAProblem,
@@ -210,9 +211,9 @@ function DSAJourneyContent({ data, refetch }) {
         </div>
         <form onSubmit={submitProblem} className="mb-5 grid gap-3 lg:grid-cols-[1fr_160px_180px_150px_auto]">
           <input className={inputClass} placeholder="Problem title" value={problemForm.title} onChange={(e) => setProblemForm((form) => ({ ...form, title: e.target.value }))} required />
-          <select className={inputClass} value={problemForm.difficulty} onChange={(e) => setProblemForm((form) => ({ ...form, difficulty: e.target.value }))}>{DIFFICULTIES.map((item) => <option key={item}>{item}</option>)}</select>
-          <select className={inputClass} value={problemForm.topicId || topicOptions[0]?.id || ""} onChange={(e) => setProblemForm((form) => ({ ...form, topicId: e.target.value }))} disabled={topicOptions.length === 0}>{topicOptions.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select>
-          <select className={inputClass} value={problemForm.status} onChange={(e) => setProblemForm((form) => ({ ...form, status: e.target.value }))}>{PROBLEM_STATUSES.map((item) => <option key={item}>{item}</option>)}</select>
+          <SelectField className={inputClass} name="difficulty" value={problemForm.difficulty} options={DIFFICULTIES} ariaLabel="Problem difficulty" onValueChange={(value) => setProblemForm((form) => ({ ...form, difficulty: value }))} />
+          <SelectField className={inputClass} name="topicId" value={problemForm.topicId || topicOptions[0]?.id || ""} options={topicOptions.map((topic) => ({ value: topic.id, label: topic.name }))} ariaLabel="Problem topic" onValueChange={(value) => setProblemForm((form) => ({ ...form, topicId: value }))} disabled={topicOptions.length === 0} />
+          <SelectField className={inputClass} name="status" value={problemForm.status} options={PROBLEM_STATUSES} ariaLabel="Problem status" onValueChange={(value) => setProblemForm((form) => ({ ...form, status: value }))} />
           <button type="submit" disabled={topicOptions.length === 0} className={`${primaryButtonClass} inline-flex items-center justify-center gap-2`}><Plus className="h-4 w-4" /> Log</button>
         </form>
         {topicOptions.length === 0 && <p className="rounded-xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500 dark:border-white/10">No DSA topics exist yet. Once bootstrap topics are available, logged problems can be attached here.</p>}
@@ -225,9 +226,9 @@ function DSAJourneyContent({ data, refetch }) {
                 {isEditing ? (
                   <div className="grid gap-3 lg:grid-cols-[1fr_150px_180px_150px_auto_auto]">
                     <input className={inputClass} value={problemDraft.title} onChange={(e) => setProblemDraft((draft) => ({ ...draft, title: e.target.value }))} />
-                    <select className={inputClass} value={problemDraft.difficulty} onChange={(e) => setProblemDraft((draft) => ({ ...draft, difficulty: e.target.value }))}>{DIFFICULTIES.map((item) => <option key={item}>{item}</option>)}</select>
-                    <select className={inputClass} value={problemDraft.topicId} onChange={(e) => setProblemDraft((draft) => ({ ...draft, topicId: e.target.value }))}>{topicOptions.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select>
-                    <select className={inputClass} value={problemDraft.status} onChange={(e) => setProblemDraft((draft) => ({ ...draft, status: e.target.value }))}>{PROBLEM_STATUSES.map((item) => <option key={item}>{item}</option>)}</select>
+                    <SelectField className={inputClass} name="difficulty" value={problemDraft.difficulty} options={DIFFICULTIES} ariaLabel="Problem difficulty" onValueChange={(value) => setProblemDraft((draft) => ({ ...draft, difficulty: value }))} />
+                    <SelectField className={inputClass} name="topicId" value={problemDraft.topicId} options={topicOptions.map((topic) => ({ value: topic.id, label: topic.name }))} ariaLabel="Problem topic" onValueChange={(value) => setProblemDraft((draft) => ({ ...draft, topicId: value }))} />
+                    <SelectField className={inputClass} name="status" value={problemDraft.status} options={PROBLEM_STATUSES} ariaLabel="Problem status" onValueChange={(value) => setProblemDraft((draft) => ({ ...draft, status: value }))} />
                     <button type="button" onClick={() => saveProblem(problem.id)} className={primaryButtonClass}><Check className="h-4 w-4" /></button>
                     <button type="button" onClick={() => setEditingProblemId("")} className={secondaryButtonClass}><X className="h-4 w-4" /></button>
                   </div>
@@ -255,7 +256,7 @@ function DSAJourneyContent({ data, refetch }) {
           <input className={inputClass} placeholder="Target title" value={targetForm.title} onChange={(e) => setTargetForm((form) => ({ ...form, title: e.target.value }))} required />
           <input className={inputClass} type="number" min="0" max="100" value={targetForm.progressCurrent} onChange={(e) => setTargetForm((form) => ({ ...form, progressCurrent: e.target.value }))} />
           <input className={inputClass} type="number" min="0" max="100" value={targetForm.progressTarget} onChange={(e) => setTargetForm((form) => ({ ...form, progressTarget: e.target.value }))} />
-          <select className={inputClass} value={targetForm.priority} onChange={(e) => setTargetForm((form) => ({ ...form, priority: e.target.value }))}>{TARGET_PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select>
+          <SelectField className={inputClass} name="priority" value={targetForm.priority} options={TARGET_PRIORITIES} ariaLabel="Target priority" onValueChange={(value) => setTargetForm((form) => ({ ...form, priority: value }))} />
           <button type="submit" className={`${primaryButtonClass} inline-flex items-center justify-center gap-2`}><Plus className="h-4 w-4" /> Add</button>
         </form>
         <div className="space-y-3">
@@ -267,7 +268,7 @@ function DSAJourneyContent({ data, refetch }) {
                   <input className={inputClass} value={targetDraft.title} onChange={(e) => setTargetDraft((draft) => ({ ...draft, title: e.target.value }))} />
                   <input className={inputClass} type="number" min="0" max="100" value={targetDraft.progressCurrent} onChange={(e) => setTargetDraft((draft) => ({ ...draft, progressCurrent: e.target.value }))} />
                   <input className={inputClass} type="number" min="0" max="100" value={targetDraft.progressTarget} onChange={(e) => setTargetDraft((draft) => ({ ...draft, progressTarget: e.target.value }))} />
-                  <select className={inputClass} value={targetDraft.priority} onChange={(e) => setTargetDraft((draft) => ({ ...draft, priority: e.target.value }))}>{TARGET_PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select>
+                  <SelectField className={inputClass} name="priority" value={targetDraft.priority} options={TARGET_PRIORITIES} ariaLabel="Target priority" onValueChange={(value) => setTargetDraft((draft) => ({ ...draft, priority: value }))} />
                   <button type="button" onClick={() => saveTarget(target.id)} className={primaryButtonClass}><Check className="h-4 w-4" /></button>
                   <button type="button" onClick={() => setEditingTargetId("")} className={secondaryButtonClass}><X className="h-4 w-4" /></button>
                 </div>

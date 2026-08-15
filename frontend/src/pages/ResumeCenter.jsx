@@ -6,6 +6,7 @@ import ResumeScoreCard from "../components/ResumeScoreCard";
 import ResumeSectionCard from "../components/ResumeSectionCard";
 import ImprovementCard from "../components/ImprovementCard";
 import PageState from "../components/PageState";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createResumeImprovement,
@@ -293,13 +294,7 @@ function Input(props) {
 }
 
 function Select({ options, ...props }) {
-  return (
-    <select {...props} className={FIELD_CLASS}>
-      {options.map((option) => (
-        <option key={option} value={option}>{option}</option>
-      ))}
-    </select>
-  );
+  return <SelectField {...props} options={options} className={FIELD_CLASS} ariaLabel={props.name} />;
 }
 
 function SubmitButton({ children }) {

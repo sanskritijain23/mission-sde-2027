@@ -5,6 +5,7 @@ import { Check, Code2, Pencil, Plus, Rocket, Server, Target, Trash2, Wrench, X }
 import AnimatedProgressBar from "../components/AnimatedProgressBar";
 import PageState from "../components/PageState";
 import { MutationStatus, ProgressSlider, StatusSegmentedControl } from "../components/ProgressStatusControls";
+import SelectField from "../components/SelectField";
 import { useApiView } from "../hooks/useApiView";
 import {
   createDevelopmentRoadmapGoal,
@@ -273,7 +274,7 @@ function DevelopmentRoadmapContent({ data, refetch }) {
         <form onSubmit={addProject} className="mb-4 grid gap-3 lg:grid-cols-[1fr_1fr_180px_auto]">
           <input className={inputClass} placeholder="Project name" value={projectForm.name} onChange={(e) => setProjectForm((form) => ({ ...form, name: e.target.value }))} required />
           <input className={inputClass} placeholder="Stack" value={projectForm.stack} onChange={(e) => setProjectForm((form) => ({ ...form, stack: e.target.value }))} />
-          <select className={inputClass} value={projectForm.status} onChange={(e) => setProjectForm((form) => ({ ...form, status: e.target.value }))}>{PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}</select>
+          <SelectField className={inputClass} name="status" value={projectForm.status} options={PROJECT_STATUSES} ariaLabel="Project status" onValueChange={(value) => setProjectForm((form) => ({ ...form, status: value }))} />
           <button type="submit" className={`${primaryButtonClass} inline-flex items-center justify-center gap-2`}><Plus className="h-4 w-4" /> Add</button>
         </form>
         <div className="grid gap-4 md:grid-cols-2">
@@ -284,7 +285,7 @@ function DevelopmentRoadmapContent({ data, refetch }) {
                 <div className="grid gap-3">
                   <input className={inputClass} value={projectDraft.name} onChange={(e) => setProjectDraft((draft) => ({ ...draft, name: e.target.value }))} />
                   <input className={inputClass} value={projectDraft.stack} onChange={(e) => setProjectDraft((draft) => ({ ...draft, stack: e.target.value }))} />
-                  <select className={inputClass} value={projectDraft.status} onChange={(e) => setProjectDraft((draft) => ({ ...draft, status: e.target.value }))}>{PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}</select>
+                  <SelectField className={inputClass} name="status" value={projectDraft.status} options={PROJECT_STATUSES} ariaLabel="Project status" onValueChange={(value) => setProjectDraft((draft) => ({ ...draft, status: value }))} />
                   <div className="flex gap-2">
                     <button type="button" onClick={() => saveProject(project.id)} className={primaryButtonClass}><Check className="h-4 w-4" /></button>
                     <button type="button" onClick={() => setEditingProjectId("")} className={secondaryButtonClass}><X className="h-4 w-4" /></button>
