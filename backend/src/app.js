@@ -14,6 +14,8 @@ import { apiRouter } from './routes/index.js';
 export function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
+
   // --- Security & parsing ---
   app.use(helmet());
   app.use(

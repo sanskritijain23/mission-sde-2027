@@ -31,12 +31,15 @@ class AuthRepository {
    * @param {(tx: object, user: object) => Promise<void>} bootstrap
    */
   async createUserWithBootstrap(data, bootstrap) {
-    return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(
+    async (tx) => {
       const user = await tx.user.create({ data });
       await bootstrap(tx, user);
       return user;
-    });
-  }
+    },
+    { timeout: 15000 }
+  );
+}
 
   /** @param {{ userId: string, tokenHash: string, expiresAt: Date }} data */
   async storeRefreshToken(data) {
