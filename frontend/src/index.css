@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-surface-950: #050508;
+  --color-surface-900: #0a0a0f;
+  --color-surface-850: #0f0f16;
+  --color-surface-800: #14141c;
+  --color-surface-700: #1c1c28;
+  --color-surface-600: #252533;
+
+  --color-accent-emerald: #10b981;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-violet: #8b5cf6;
+  --color-accent-amber: #f59e0b;
+  --color-accent-rose: #f43f5e;
+
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-glass-border-light: rgba(0, 0, 0, 0.06);
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth antialiased;
+  }
+
+  body {
+    @apply font-sans bg-zinc-50 text-zinc-900 transition-colors duration-300;
+  }
+
+  .dark body,
+  body.dark {
+    @apply bg-surface-900 text-zinc-100;
+  }
+
+  ::selection {
+    @apply bg-emerald-500/30 text-emerald-100;
+  }
+}
+
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    @apply outline-none ring-2 ring-emerald-500/50 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-surface-900;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply rounded-2xl border backdrop-blur-xl transition-all duration-300 ease-out;
+    @apply bg-white/70 border-glass-border-light shadow-sm shadow-black/[0.03];
+    @apply dark:bg-white/[0.04] dark:border-glass-border dark:shadow-none;
+  }
+
+  /* Every card gets a consistent, subtle lift + border glow on hover */
+  .glass-card:hover {
+    @apply -translate-y-0.5 border-zinc-300/80 shadow-lg shadow-black/[0.06];
+    @apply dark:border-white/[0.14] dark:shadow-xl dark:shadow-black/30;
+  }
+
+  .glass-card-hover {
+    @apply hover:bg-white/80;
+    @apply dark:hover:bg-white/[0.06];
+  }
+
+  /* Consistent, "premium" status pill used for badges across the app */
+  .badge {
+    @apply inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tracking-tight;
+    @apply ring-1 ring-inset ring-current/15;
+  }
+
+  /* Soft glow applied to progress bar fills for a premium feel */
+  .bar-glow-emerald { box-shadow: 0 0 12px 0 rgba(16, 185, 129, 0.45); }
+  .bar-glow-cyan { box-shadow: 0 0 12px 0 rgba(6, 182, 212, 0.45); }
+  .bar-glow-violet { box-shadow: 0 0 12px 0 rgba(139, 92, 246, 0.45); }
+  .bar-glow-amber { box-shadow: 0 0 12px 0 rgba(245, 158, 11, 0.45); }
+  .bar-glow-rose { box-shadow: 0 0 12px 0 rgba(244, 63, 94, 0.45); }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 bg-clip-text text-transparent;
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.3));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .mesh-bg {
+    background-image:
+      radial-gradient(at 20% 20%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+      radial-gradient(at 80% 10%, rgba(6, 182, 212, 0.06) 0px, transparent 50%),
+      radial-gradient(at 60% 80%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
+  }
+
+  .dark .mesh-bg {
+    background-image:
+      radial-gradient(at 20% 20%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 10%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+      radial-gradient(at 60% 80%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-300 dark:bg-zinc-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-zinc-400 dark:bg-zinc-600;
+}

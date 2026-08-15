@@ -1,0 +1,659 @@
+// Mission SDE — database schema
+// Matches the design in BACKEND_ARCHITECTURE.md section 3.
+//
+// Naming convention: Prisma models/fields are camelCase; actual Postgres
+// tables/columns are snake_case via @@map/@map, matching standard SQL
+// convention while keeping the generated client idiomatic JS.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth & identity
+// ---------------------------------------------------------------------------
+
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  passwordHash    String   @map("password_hash")
+  name            String
+  avatarUrl       String?  @map("avatar_url")
+  title           String?
+  targetRole      String?  @map("target_role")
+  targetCompany   String?  @map("target_company")
+  joinedDate      DateTime @default(now()) @map("joined_date") @db.Date
+  level           Int      @default(1)
+  xp              Int      @default(0)
+  xpToNextLevel   Int      @default(1000) @map("xp_to_next_level")
+  streakCurrent   Int      @default(0) @map("streak_current")
+  streakLongest   Int      @default(0) @map("streak_longest")
+  overallProgress Int      @default(0) @map("overall_progress")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  stats                UserStats?
+  refreshTokens        RefreshToken[]
+  progressAreas        ProgressArea[]
+  dailyMissions        DailyMission[]
+  achievements         Achievement[]
+  weeklyActivity       WeeklyActivity[]
+  skills               Skill[]
+  contributionEntries  ContributionEntry[]
+  dsaOverview          DsaOverview?
+  dsaTopics            DsaTopic[]
+  dsaProblems          DsaProblem[]
+  dsaTargets           DsaTarget[]
+  csCoreSubjects       CsCoreSubject[]
+  csCoreGoals          CsCoreGoal[]
+  devRoadmapItems      DevRoadmapItem[]
+  devRoadmapProjects   DevRoadmapProject[]
+  devRoadmapGoals      DevRoadmapGoal[]
+  interviewPrepAreas   InterviewPrepArea[]
+  interviewCompanies   InterviewCompany[]
+  interviewChecklist   InterviewChecklistItem[]
+  projects             Project[]
+  learningStackItems   LearningStackItem[]
+  resumeProfile        ResumeProfile?
+  resumeScore          ResumeScore?
+  resumeSections       ResumeSection[]
+  resumeSkills         ResumeSkill[]
+  resumeImprovements   ResumeImprovement[]
+  resumeVersions       ResumeVersion[]
+  deadlines            Deadline[]
+  journalEntries       JournalEntry[]
+  currentFocusLearning CurrentFocusLearning[]
+  currentFocusBuilding CurrentFocusBuilding[]
+  currentFocusMilestones CurrentFocusMilestone[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("refresh_tokens")
+}
+
+model UserStats {
+  id                     String @id @default(uuid())
+  userId                 String @unique @map("user_id")
+  user                   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemsSolvedCurrent  Int    @default(0) @map("problems_solved_current")
+  problemsSolvedTarget   Int    @default(0) @map("problems_solved_target")
+  projectsBuiltCurrent   Int    @default(0) @map("projects_built_current")
+  projectsBuiltTarget    Int    @default(0) @map("projects_built_target")
+  hoursCodedCurrent      Int?   @map("hours_coded_current")
+  hoursCodedTarget       Int?   @map("hours_coded_target")
+  interviewsTakenCurrent Int    @default(0) @map("interviews_taken_current")
+  interviewsTakenTarget  Int    @default(0) @map("interviews_taken_target")
+
+  @@map("user_stats")
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard / Analytics
+// ---------------------------------------------------------------------------
+
+model ProgressArea {
+  id              String  @id @default(uuid())
+  userId          String  @map("user_id")
+  user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key             String // 'dsa' | 'development' | 'cs-core' | 'projects' | 'career'
+  title           String
+  subtitle        String?
+  progressCurrent Int     @default(0) @map("progress_current")
+  progressTarget  Int     @default(100) @map("progress_target")
+  color           String?
+  iconKey         String? @map("icon_key")
+  stats           Json?
+  recentActivity  String? @map("recent_activity")
+
+  @@unique([userId, key])
+  @@map("progress_areas")
+}
+
+model DailyMission {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  category        String // fk -> TaskCategory.id, enforced at the application layer
+  xp              Int      @default(0)
+  completed       Boolean  @default(false)
+  progressCurrent Int      @default(0) @map("progress_current")
+  progressTarget  Int      @default(100) @map("progress_target")
+  priority        String?  // 'high' | 'medium' | null — null for user-created tasks, matching the frontend's original model
+  estimatedMinutes Int?    @map("estimated_minutes")
+  missionDate     DateTime @map("mission_date") @db.Date
+  isDefault       Boolean  @default(false) @map("is_default")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, missionDate])
+  @@map("daily_missions")
+}
+
+model Achievement {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  icon         String?
+  unlocked     Boolean   @default(false)
+  unlockedDate DateTime? @map("unlocked_date") @db.Date
+
+  @@map("achievements")
+}
+
+model WeeklyActivity {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityDate DateTime @map("activity_date") @db.Date
+  dsaCount     Int      @default(0) @map("dsa_count")
+  devCount     Int      @default(0) @map("dev_count")
+  csCount      Int      @default(0) @map("cs_count")
+  hours        Float    @default(0)
+
+  @@unique([userId, activityDate])
+  @@map("weekly_activity")
+}
+
+model Skill {
+  id             String @id @default(uuid())
+  userId         String @map("user_id")
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  category       String
+  levelCurrent   Int    @default(0) @map("level_current")
+  levelTarget    Int    @default(100) @map("level_target")
+
+  @@map("skills")
+}
+
+model ContributionEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryDate DateTime @map("entry_date") @db.Date
+  intensity Int      @default(0) // 0-4
+
+  @@unique([userId, entryDate])
+  @@map("contribution_entries")
+}
+
+// ---------------------------------------------------------------------------
+// DSA Journey
+// ---------------------------------------------------------------------------
+
+model DsaOverview {
+  id                 String @id @default(uuid())
+  userId             String @unique @map("user_id")
+  user               User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // problemsSolvedCurrent is deliberately NOT stored here — it's always
+  // derived by counting this user's DsaProblem rows (status = 'Solved'),
+  // so it can never drift out of sync with the actual logged problems.
+  problemsSolvedTarget Int @default(0) @map("problems_solved_target") // ultimate goal target
+  currentGoalTarget    Int @default(0) @map("current_goal_target") // near-term goal target
+  streakCurrent        Int @default(0) @map("streak_current")
+
+  @@map("dsa_overview")
+}
+
+model DsaTopic {
+  id              String @id @default(uuid())
+  userId          String @map("user_id")
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  progressCurrent Int    @default(0) @map("progress_current")
+  progressTarget  Int    @default(100) @map("progress_target")
+  // solvedCount is deliberately NOT stored here — it's derived by
+  // counting `problems` below, so it can never drift out of sync.
+  levelLabel      String? @map("level_label") // 'Expert' | 'Strong' | 'Intermediate' | ...
+  focus           String?
+
+  problems DsaProblem[]
+
+  @@unique([userId, name])
+  @@map("dsa_topics")
+}
+
+model DsaProblem {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  difficulty String // 'Easy' | 'Medium' | 'Hard'
+  topicId    String   @map("topic_id")
+  topic      DsaTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  status     String // 'Solved' | 'Revision'
+  solvedDate DateTime @default(now()) @map("solved_date") @db.Date
+
+  @@map("dsa_problems")
+}
+
+model DsaTarget {
+  id              String @id @default(uuid())
+  userId          String @map("user_id")
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  progressCurrent Int    @default(0) @map("progress_current")
+  progressTarget  Int    @default(100) @map("progress_target")
+  priority        String // 'low' | 'medium' | 'high'
+
+  @@map("dsa_targets")
+}
+
+// ---------------------------------------------------------------------------
+// CS Core Academy
+// ---------------------------------------------------------------------------
+
+model CsCoreSubject {
+  id              String        @id @default(uuid())
+  userId          String        @map("user_id")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  icon            String?
+  // Manually-tracked mastery progress for this subject — same pattern as
+  // DsaTopic.progressCurrent/progressTarget: a subject's completedTopics
+  // count (below) is derived from its topics, but progressCurrent is a
+  // separate, independently meaningful figure (e.g. depth of mastery),
+  // not required to equal the topic-completion ratio.
+  progressCurrent Int           @default(0) @map("progress_current")
+  progressTarget  Int           @default(100) @map("progress_target")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  topics          CsCoreTopic[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("cs_core_subjects")
+}
+
+model CsCoreTopic {
+  id        String        @id @default(uuid())
+  subjectId String        @map("subject_id")
+  subject   CsCoreSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name      String
+  status    String // 'Completed' | 'Learning' | 'Planned'
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@unique([subjectId, name])
+  @@index([subjectId])
+  @@map("cs_core_topics")
+}
+
+model CsCoreGoal {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("cs_core_goals")
+}
+
+// ---------------------------------------------------------------------------
+// Development Roadmap
+// ---------------------------------------------------------------------------
+
+model DevRoadmapItem {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section         String // 'frontend' | 'backend' | 'tools'
+  name            String
+  progressCurrent Int      @default(0) @map("progress_current")
+  progressTarget  Int      @default(100) @map("progress_target")
+  status          String? // 'Completed' | 'Learning' | 'Planned' (frontend/backend items only)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, section, name])
+  @@index([userId])
+  @@map("dev_roadmap_items")
+}
+
+model DevRoadmapProject {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  stack     String?
+  status    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("dev_roadmap_projects")
+}
+
+model DevRoadmapGoal {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("dev_roadmap_goals")
+}
+
+// ---------------------------------------------------------------------------
+// Interview Arena
+// ---------------------------------------------------------------------------
+
+model InterviewPrepArea {
+  id              String                @id @default(uuid())
+  userId          String                @map("user_id")
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  icon            String?
+  progressCurrent Int                   @default(0) @map("progress_current")
+  progressTarget  Int                   @default(100) @map("progress_target")
+  topics          InterviewPrepTopic[]
+
+  @@unique([userId, name])
+  @@map("interview_prep_areas")
+}
+
+model InterviewPrepTopic {
+  id     String            @id @default(uuid())
+  areaId String            @map("area_id")
+  area   InterviewPrepArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  name   String
+  status String // 'Completed' | 'Learning' | 'Planned'
+
+  @@unique([areaId, name])
+  @@map("interview_prep_topics")
+}
+
+model InterviewCompany {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  status String // 'Target' | 'Applied' | 'Interviewing' | 'Offer' | 'Rejected'
+
+  @@unique([userId, name])
+  @@map("interview_companies")
+}
+
+model InterviewChecklistItem {
+  id        String  @id @default(uuid())
+  userId    String  @map("user_id")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task      String
+  completed Boolean @default(false)
+
+  @@map("interview_checklist")
+}
+
+// ---------------------------------------------------------------------------
+// Project Lab
+// ---------------------------------------------------------------------------
+
+model Project {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  status          String // 'Planned' | 'Building' | 'In Progress' | 'Completed'
+  progressCurrent Int      @default(0) @map("progress_current")
+  progressTarget  Int      @default(100) @map("progress_target")
+  githubUrl       String?  @map("github_url")
+  liveUrl         String?  @map("live_url")
+  isFeatured      Boolean  @default(false) @map("is_featured")
+  version         String?
+  currentSprint   String?  @map("current_sprint")
+  nextMilestone   String?  @map("next_milestone")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  technologies ProjectTechnology[]
+
+  // One user can't have two projects with the same title.
+  @@unique([userId, title])
+  @@map("projects")
+}
+
+/// Normalized technology reference table (e.g. "React", "PostgreSQL") — shared across all users' projects.
+model Technology {
+  id   String @id @default(uuid())
+  name String @unique
+
+  projects ProjectTechnology[]
+
+  @@map("technologies")
+}
+
+/// Join table for Project <-> Technology (many-to-many). `order` preserves
+/// the tech list's display order per project, since a plain many-to-many
+/// join carries no inherent ordering.
+model ProjectTechnology {
+  id           String     @id @default(uuid())
+  projectId    String     @map("project_id")
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technologyId String     @map("technology_id")
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  order        Int        @default(0)
+
+  @@unique([projectId, technologyId])
+  @@map("project_technologies")
+}
+
+/// The user's personal "learning stack" (technologies they're currently
+/// picking up) — deliberately kept separate from a Project's `technologies`
+/// relation above; it isn't tied to any one project.
+model LearningStackItem {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, name])
+  @@map("learning_stack_items")
+}
+
+// ---------------------------------------------------------------------------
+// Resume Center
+// ---------------------------------------------------------------------------
+
+/// Resume header/contact content. Deliberately separate from `User`
+/// (account identity/login) -- this is what actually renders on the
+/// resume itself, which a person may want to differ from their account
+/// name/title (e.g. a formatted full name, a resume-specific headline).
+///
+/// No `resumeVersion` or `lastUpdated` display fields here on purpose --
+/// both are derived rather than stored (see resume.mapper.js):
+/// `resumeVersion` comes from whichever ResumeVersion currently has
+/// status 'Active', and the display "last updated" timestamp comes from
+/// this row's own `updatedAt`, so there is never a stale copy to keep in
+/// sync.
+model ResumeProfile {
+  id           String   @id @default(uuid())
+  userId       String   @unique @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String?  @map("full_name")
+  headline     String?
+  email        String?
+  phone        String?
+  location     String?
+  linkedinUrl  String?  @map("linkedin_url")
+  githubUrl    String?  @map("github_url")
+  portfolioUrl String?  @map("portfolio_url")
+  summary      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("resume_profile")
+}
+
+/// Score bundle (0-100 each), enforced at the Zod boundary and again in ResumeService.
+model ResumeScore {
+  id           String   @id @default(uuid())
+  userId       String   @unique @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overall      Int      @default(0)
+  ats          Int      @default(0)
+  impact       Int      @default(0)
+  completeness Int      @default(0)
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("resume_scores")
+}
+
+/// A resume section (Experience, Education, ...). `order` preserves display order per user.
+model ResumeSection {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  status    String // 'Complete' | 'Needs Improvement' | 'Pending'
+  score     Int      @default(0)
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // One user can't have two sections with the same name.
+  @@unique([userId, name])
+  @@map("resume_sections")
+}
+
+/// A single skill chip on the resume. `order` preserves the display order the user set.
+model ResumeSkill {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, skill])
+  @@map("resume_skills")
+}
+
+/// A single suggested improvement, newest first. No PATCH endpoint -- add/remove only.
+model ResumeImprovement {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("resume_improvements")
+}
+
+/// A named, versioned resume artifact. Exactly one may have status 'Active' per user (enforced in ResumeService, transactionally).
+model ResumeVersion {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  version   String
+  status    String   @default("Draft") // 'Active' | 'Draft' | 'Archived'
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // One user can't have two versions with the same name.
+  @@unique([userId, name])
+  @@map("resume_versions")
+}
+
+// ---------------------------------------------------------------------------
+// Deadlines / Journal / Current Focus
+// ---------------------------------------------------------------------------
+
+model Deadline {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  date         DateTime @db.Date
+  category     String?
+  type         String? // 'goal' | 'exam' | 'deadline'
+  priority     String? // 'low' | 'medium' | 'high'
+  linkedGoalId String?  @map("linked_goal_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Powers both this domain's own list view and the Dashboard's
+  // "upcoming deadlines" widget (dashboard.repository.js findUpcomingDeadlines),
+  // both of which filter/sort by (userId, date).
+  @@index([userId, date])
+  @@map("deadlines")
+}
+
+model JournalEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryDate DateTime @map("entry_date") @db.Date
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, entryDate])
+  @@map("journal_entries")
+}
+
+model CurrentFocusLearning {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title  String
+  topics Json   @default("[]") // string array
+
+  @@map("current_focus_learning")
+}
+
+model CurrentFocusBuilding {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text   String
+
+  @@map("current_focus_building")
+}
+
+model CurrentFocusMilestone {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text   String
+
+  @@map("current_focus_milestones")
+}
+
+// ---------------------------------------------------------------------------
+// Shared config (not user-scoped) — same reference data for every user,
+// matches the frontend's static TASK_CATEGORIES today.
+// ---------------------------------------------------------------------------
+
+model TaskCategory {
+  id          String @id // 'dsa' | 'development' | 'cs-core' | 'career'
+  label       String
+  description String?
+  iconKey     String? @map("icon_key")
+  color       String?
+  sortOrder   Int     @default(0) @map("sort_order")
+  suggestions Json    @default("[]") // string array — default task titles for this category
+
+  @@map("task_categories")
+}

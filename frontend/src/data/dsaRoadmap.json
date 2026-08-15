@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "title": "DSA Journey",
+    "description": "Master data structures and algorithms topic by topic",
+    "statusOptions": [
+      { "value": "not-started", "label": "Not Started" },
+      { "value": "learning", "label": "Learning" },
+      { "value": "completed", "label": "Completed" }
+    ]
+  },
+  "sections": [
+    {
+      "id": "fundamentals",
+      "title": "Fundamentals",
+      "description": "Core building blocks for every DSA problem",
+      "icon": "Layers",
+      "color": "emerald",
+      "topics": [
+        {
+          "id": "arrays-hashing",
+          "name": "Arrays & Hashing",
+          "subtopics": ["Two Sum patterns", "Prefix sum", "Hash maps", "Frequency counting"],
+          "status": "learning",
+          "problemsSolved": 28,
+          "targetProblems": 40,
+          "notes": "Focus on prefix sum and hash map combinations."
+        },
+        {
+          "id": "two-pointers",
+          "name": "Two Pointers",
+          "subtopics": ["Opposite direction", "Same direction", "Sliding window basics"],
+          "status": "completed",
+          "problemsSolved": 22,
+          "targetProblems": 25,
+          "notes": "Comfortable with sorted array two-pointer patterns."
+        },
+        {
+          "id": "sliding-window",
+          "name": "Sliding Window",
+          "subtopics": ["Fixed window", "Variable window", "Character frequency"],
+          "status": "learning",
+          "problemsSolved": 15,
+          "targetProblems": 30,
+          "notes": "Practice variable window on strings."
+        },
+        {
+          "id": "binary-search",
+          "name": "Binary Search",
+          "subtopics": ["Classic BS", "Search on answer", "Rotated arrays"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 25,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "linear-structures",
+      "title": "Linear Structures",
+      "description": "Sequential data organization patterns",
+      "icon": "List",
+      "color": "cyan",
+      "topics": [
+        {
+          "id": "linked-list",
+          "name": "Linked List",
+          "subtopics": ["Reversal", "Cycle detection", "Merge lists", "Dummy nodes"],
+          "status": "learning",
+          "problemsSolved": 12,
+          "targetProblems": 25,
+          "notes": "Draw pointers before coding."
+        },
+        {
+          "id": "stack",
+          "name": "Stack",
+          "subtopics": ["Monotonic stack", "Parentheses matching", "Expression evaluation"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 20,
+          "notes": ""
+        },
+        {
+          "id": "queue",
+          "name": "Queue & Deque",
+          "subtopics": ["BFS basics", "Sliding window max", "Circular queue"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 15,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "trees-graphs",
+      "title": "Trees & Graphs",
+      "description": "Hierarchical and networked problem solving",
+      "icon": "GitBranch",
+      "color": "violet",
+      "topics": [
+        {
+          "id": "binary-tree",
+          "name": "Binary Tree",
+          "subtopics": ["Traversals", "DFS/BFS", "Path problems", "LCA"],
+          "status": "learning",
+          "problemsSolved": 18,
+          "targetProblems": 35,
+          "notes": "Recurse with base case first."
+        },
+        {
+          "id": "binary-search-tree",
+          "name": "Binary Search Tree",
+          "subtopics": ["Validation", "Insert/delete", "Inorder successor"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 20,
+          "notes": ""
+        },
+        {
+          "id": "graphs",
+          "name": "Graphs",
+          "subtopics": ["BFS/DFS", "Topological sort", "Union Find", "Shortest path"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 40,
+          "notes": "Start with adjacency list representation."
+        },
+        {
+          "id": "tries",
+          "name": "Tries",
+          "subtopics": ["Insert/search", "Prefix matching", "Word search"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 15,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Advanced Patterns",
+      "description": "High-impact patterns for interviews",
+      "icon": "Zap",
+      "color": "amber",
+      "topics": [
+        {
+          "id": "dynamic-programming",
+          "name": "Dynamic Programming",
+          "subtopics": ["1D DP", "2D DP", "Knapsack", "LIS", "State machines"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 50,
+          "notes": "Identify overlapping subproblems first."
+        },
+        {
+          "id": "greedy",
+          "name": "Greedy",
+          "subtopics": ["Interval scheduling", "Huffman", "Activity selection"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 20,
+          "notes": ""
+        },
+        {
+          "id": "backtracking",
+          "name": "Backtracking",
+          "subtopics": ["Subsets", "Permutations", "N-Queens", "Sudoku"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 25,
+          "notes": ""
+        },
+        {
+          "id": "heap",
+          "name": "Heap / Priority Queue",
+          "subtopics": ["Top K elements", "Merge K lists", "Median stream"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 20,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "specialized",
+      "title": "Specialized Topics",
+      "description": "Round out your DSA arsenal",
+      "icon": "Boxes",
+      "color": "rose",
+      "topics": [
+        {
+          "id": "sorting",
+          "name": "Sorting Algorithms",
+          "subtopics": ["Merge sort", "Quick sort", "Counting sort", "Custom comparators"],
+          "status": "completed",
+          "problemsSolved": 10,
+          "targetProblems": 10,
+          "notes": "Understand time/space tradeoffs."
+        },
+        {
+          "id": "bit-manipulation",
+          "name": "Bit Manipulation",
+          "subtopics": ["XOR tricks", "Bitmask DP", "Single number patterns"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 15,
+          "notes": ""
+        },
+        {
+          "id": "math-geometry",
+          "name": "Math & Geometry",
+          "subtopics": ["GCD/LCM", "Prime numbers", "Matrix operations"],
+          "status": "not-started",
+          "problemsSolved": 0,
+          "targetProblems": 15,
+          "notes": ""
+        }
+      ]
+    }
+  ]
+}
